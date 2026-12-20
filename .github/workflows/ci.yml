@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Example org audit gives the expected grades
+        run: |
+          repoposture audit examples/org_snapshot.json --now 2026-12-20 --json report.json --md report.md
+          python - <<'PY'
+          import json
+          r = {x["repo"]: (x["grade"], x["score"]) for x in json.load(open("report.json"))["repos"]}
+          assert r == {"acme-shop/legacy-billing": ("F", 0), "acme-shop/web-frontend": ("D", 52),
+                       "acme-shop/old-prototype": ("A", 90), "acme-shop/payments-api": ("A", 100)}, r
+          print("grades OK")
+          PY
+          set +e; repoposture audit examples/org_snapshot.json --now 2026-12-20 --fail-under 60 > /dev/null; code=$?; set -e
+          test "$code" = "1"
