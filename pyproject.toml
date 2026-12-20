@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repoposture"
+version = "0.1.0"
+description = "Score the security settings of your own GitHub repositories: branch protection, secret scanning, Dependabot, admin access, deploy keys, webhooks and Actions permissions."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nikhil Bhatt" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+repoposture = "repoposture.cli:main"
+
+[tool.setuptools]
+packages = ["repoposture"]
